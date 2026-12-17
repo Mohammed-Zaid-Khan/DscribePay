@@ -1,71 +1,63 @@
-import { useState } from 'react';
-import { CardPreview } from './components/CardPreview';
-import { PaymentForm } from './components/PaymentForm';
-import { ProcessingScreen } from './components/ProcessingScreen';
-import { StatusScreen } from './components/StatusScreen';
+import { AppHeader } from './components/AppHeader';
+import { CheckoutView } from './components/CheckoutView';
+import { LoginScreen } from './components/LoginScreen';
+import { Toaster } from './components/Toaster';
 import { TransactionDetails } from './components/TransactionDetails';
 import { TransactionHistory } from './components/TransactionHistory';
 import { useBeforeUnloadWarning } from './hooks/useBeforeUnloadWarning';
 import { usePaymentForm } from './hooks/usePaymentForm';
+import { usePaymentNotifications } from './hooks/usePaymentNotifications';
 import { useStartup } from './hooks/useStartup';
-import { useActiveTransaction, usePaymentStore } from './store/paymentStore';
+import { useThemeEffect } from './hooks/useThemeEffect';
+import { useAuthStore } from './store/authStore';
+import { usePaymentStore } from './store/paymentStore';
+import { useUiStore } from './store/uiStore';
+import type { User } from './types/auth';
 
-export default function App() {
+/** Everything behind sign-in. Keyed by user, so a new sign-in starts with a fresh form. */
+function SignedInApp({ user }: { user: User }) {
   const status = usePaymentStore((state) => state.status);
-  const pay = usePaymentStore((state) => state.pay);
-  const retry = usePaymentStore((state) => state.retry);
-  const reset = usePaymentStore((state) => state.reset);
-  const transaction = useActiveTransaction();
-  // The form state lives here so "Edit details" can return to what was typed.
-  const form = usePaymentForm();
-  const [isReturning, setIsReturning] = useState(false);
+  const view = useUiStore((state) => state.view);
+  // The form state lives here so switching tabs or "Edit details" keeps what was typed.
+  const form = usePaymentForm(user.name);
+  // Focus moves to the new view's heading on a tab switch or sign-in, not on first load.
+  const hasNavigated = useUiStore((state) => state.hasNavigated);
 
-  useStartup();
+  usePaymentNotifications();
   useBeforeUnloadWarning(status === 'processing');
 
-  const backToForm = () => {
-    setIsReturning(true);
-    reset();
-  };
+  return (
+    <>
+      <a className="skip-link" href="#main">
+        Skip to content
+      </a>
+      <AppHeader />
+      <main id="main" className="layout">
+        {view === 'checkout' ? (
+          <CheckoutView form={form} focusHeading={hasNavigated} />
+        ) : (
+          <TransactionHistory />
+        )}
+      </main>
+      <footer className="footer">
+        <span>DScribePay sandbox · built with React, TypeScript and Zustand</span>
+        <span>No real payments are processed.</span>
+      </footer>
+      <TransactionDetails />
+    </>
+  );
+}
 
-  const startNewPayment = () => {
-    form.reset();
-    backToForm();
-  };
+export default function App() {
+  const user = useAuthStore((state) => state.user);
 
-  const renderStep = () => {
-    if (status === 'idle' || !transaction) {
-      return <PaymentForm form={form} focusOnMount={isReturning} onSubmit={pay} />;
-    }
-    if (status === 'processing') return <ProcessingScreen transaction={transaction} />;
-    return (
-      <StatusScreen
-        status={status}
-        transaction={transaction}
-        onRetry={retry}
-        onNewPayment={startNewPayment}
-        onEditDetails={backToForm}
-      />
-    );
-  };
+  useStartup();
+  useThemeEffect();
 
   return (
-    <main className="layout">
-      <header>
-        <h1>Secure checkout</h1>
-        <p className="hint">Demo gateway. No real money moves.</p>
-      </header>
-      <div className="checkout">
-        <CardPreview
-          cardNumber={form.values.cardNumber}
-          cardholderName={form.values.cardholderName}
-          expiry={form.values.expiry}
-          cardType={form.cardType}
-        />
-        {renderStep()}
-      </div>
-      <TransactionHistory />
-      <TransactionDetails />
-    </main>
+    <>
+      {user ? <SignedInApp key={user.id} user={user} /> : <LoginScreen />}
+      <Toaster />
+    </>
   );
 }
