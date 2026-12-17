@@ -1,22 +1,8 @@
-/* ───────────────────────── Font ─────────────────────────
-   Amazon Ember (Dalton Maag), served from public/fonts. The browser downloads a file only when
-   text actually uses that weight and style. 600 uses Bold, 900 uses Heavy. */
-@font-face { font-family: 'Amazon Ember'; font-weight: 400; font-style: normal; font-display: swap; src: url('/fonts/AmazonEmber_Rg.ttf') format('truetype'); }
-@font-face { font-family: 'Amazon Ember'; font-weight: 400; font-style: italic; font-display: swap; src: url('/fonts/AmazonEmber_RgIt.ttf') format('truetype'); }
-@font-face { font-family: 'Amazon Ember'; font-weight: 500; font-style: normal; font-display: swap; src: url('/fonts/AmazonEmber_Md.ttf') format('truetype'); }
-@font-face { font-family: 'Amazon Ember'; font-weight: 500; font-style: italic; font-display: swap; src: url('/fonts/AmazonEmber_MdIt.ttf') format('truetype'); }
-@font-face { font-family: 'Amazon Ember'; font-weight: 600 700; font-style: normal; font-display: swap; src: url('/fonts/AmazonEmber_Bd.ttf') format('truetype'); }
-@font-face { font-family: 'Amazon Ember'; font-weight: 600 700; font-style: italic; font-display: swap; src: url('/fonts/AmazonEmber_BdIt.ttf') format('truetype'); }
-@font-face { font-family: 'Amazon Ember'; font-weight: 800 900; font-style: normal; font-display: swap; src: url('/fonts/AmazonEmber_He.ttf') format('truetype'); }
-@font-face { font-family: 'Amazon Ember'; font-weight: 800 900; font-style: italic; font-display: swap; src: url('/fonts/AmazonEmber_HeIt.ttf') format('truetype'); }
-@font-face { font-family: 'Amazon Ember Mono'; font-weight: 400; font-display: swap; src: url('/fonts/AmazonEmberMono_Rg.ttf') format('truetype'); }
-@font-face { font-family: 'Amazon Ember Mono'; font-weight: 600 700; font-display: swap; src: url('/fonts/AmazonEmberMono_Bd.ttf') format('truetype'); }
-
 /* ───────────────────────── Design tokens ───────────────────────── */
 :root {
-  /* Amazon Ember everywhere (see @font-face above); system fonts only while it loads. */
-  --font: 'Amazon Ember', 'Helvetica Neue', Arial, sans-serif;
-  --mono: 'Amazon Ember Mono', ui-monospace, 'SF Mono', 'Cascadia Code', Consolas, monospace;
+  /* Inter and JetBrains Mono (open licence), bundled with the app. */
+  --font: 'Inter Variable', 'Helvetica Neue', Arial, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, 'SF Mono', 'Cascadia Code', Consolas, monospace;
 
   /* Brand palette ("Tropical Sunrise"): primary #FF9F1C, secondary #FFBF69. */
   --brand: #ff9f1c;
@@ -34,25 +20,25 @@
   --border-strong: #e2cfb6;
   --text: #1f1f1f;
   --muted: #6b5a45;
-  --subtle: #9a8670;
+  --subtle: #7d6a55;
 
   /* Fills use the brand orange with dark text: white on #FF9F1C is only about 2:1. */
   --primary: #ff9f1c;
   --primary-hover: #f58f00;
   --primary-soft: #fff0da;
   --primary-text: #1f1f1f;
-  /* Orange for text and icons on light surfaces, dark enough to read (4.6:1 on white). */
-  --primary-ink: #a85c00;
+  /* Orange for text and icons on light surfaces, dark enough to read (4.5:1 or better, also on the soft orange). */
+  --primary-ink: #8f4e00;
   --ring: 0 0 0 4px rgb(255 159 28 / 0.28);
 
-  --success: #12814a;
+  --success: #0f6f3f;
   --success-soft: #e3f6ec;
   --danger: #c4302b;
   --danger-soft: #fdecea;
   /* Timeouts are yellow, and processing is teal (from the same palette), so neither looks like the brand orange. */
   --warning: #7f6200;
   --warning-soft: #fff6c7;
-  --processing: #0d7f76;
+  --processing: #0a6f67;
   --processing-soft: #dcf6f3;
 
   --radius-sm: 8px;
@@ -664,7 +650,7 @@ code { font-family: var(--mono); font-size: 0.85em; }
 .brand svg { display: block; width: 100%; height: 100%; }
 .brand--badge { height: 1.5rem; min-width: 2.4rem; padding: 0 0.35rem; border-radius: 5px; border: 1px solid var(--border); background: #fff; font-size: 0.72rem; }
 .brand--badge.brand--visa { color: #1a1f71; }
-.brand--badge.brand--amex { color: #fff; background: #0a7fc2; border-color: #0a7fc2; font-style: normal; font-size: 0.62rem; }
+.brand--badge.brand--amex { color: #fff; background: #0670ad; border-color: #0670ad; font-style: normal; font-size: 0.62rem; }
 .brand--badge.brand--mastercard { padding: 0.15rem 0.2rem; }
 .brand--card { position: relative; height: 2rem; font-size: 1.35rem; color: #fff; text-shadow: 0 1px 2px rgb(0 0 0 / 0.3); }
 .brand--card.brand--mastercard { width: 3.2rem; }

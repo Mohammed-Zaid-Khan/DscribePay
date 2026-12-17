@@ -37,9 +37,8 @@ Everything the brief asks for, plus:
   in light and dark, and an
   animated sign-in screen (drifting gradient, a tilting card, staggered form entrance, a shake
   on a bad sign-in); every animation respects reduced motion.
-- **Font:** Amazon Ember (Regular, Medium, Bold, Heavy and their italics) with Amazon Ember Mono
-  for card numbers, served from `frontend/public/fonts/`. The font is Dalton Maag's and is
-  licensed separately: check the licence covers web use before deploying.
+- **Font:** Inter, with JetBrains Mono for card numbers. Both are open licence and bundled
+  with the app, so nothing is loaded from another site.
 - **Phones:** below 640px a bottom tab bar replaces the header tabs, details open as a bottom
   sheet, test cards and quick amounts become grids, and status filters scroll sideways. Touch
   screens get 44px tap targets, inputs stay at 16px so iPhones do not zoom, and the layout keeps
