@@ -1,0 +1,179 @@
+:root {
+  --border: #d5d8e3;
+  --muted: #5b6079;
+  --primary: #3d3fc4;
+  --danger: #b3261e;
+  --success: #176b3a;
+  --warning: #8a5300;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: #171a2b;
+  background: #f3f4f8;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+h1, h2, p { margin: 0; }
+h1 { font-size: 1.5rem; }
+h2 { font-size: 1.15rem; }
+.hint { color: var(--muted); font-size: 0.85rem; }
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 1rem;
+}
+.checkout { display: grid; gap: 1rem; align-content: start; min-width: 0; }
+
+@media (min-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); padding: 2rem; align-items: start; }
+  .layout > header { grid-column: 1 / -1; }
+}
+
+.panel {
+  display: grid;
+  gap: 1rem;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 1.25rem;
+}
+
+.field { display: grid; gap: 0.35rem; align-content: start; min-width: 0; }
+.field label { font-weight: 600; font-size: 0.9rem; }
+.field input, .field select {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.6rem 0.75rem;
+  font: inherit;
+  font-size: 1rem; /* 16px stops iOS zooming on focus */
+  color: inherit;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.field input[aria-invalid='true'] { border-color: var(--danger); }
+.field-error { color: var(--danger); font-size: 0.85rem; }
+:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+
+.field-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+.amount-row { display: grid; grid-template-columns: 6.5rem 1fr; gap: 0.75rem; }
+
+.input-with-badge { position: relative; }
+.field .input-with-badge input { padding-right: 6.5rem; }
+.input-with-badge .card-badge { position: absolute; right: 0.5rem; top: 50%; transform: translateY(-50%); }
+
+.card-badge {
+  padding: 0.2rem 0.5rem;
+  border-radius: 5px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #fff;
+  background: #1a1f71;
+}
+.card-badge--mastercard { background: #b04a00; }
+.card-badge--amex { background: #006fcf; }
+
+.button {
+  min-height: 2.75rem;
+  padding: 0.6rem 1.1rem;
+  font: inherit;
+  font-weight: 600;
+  color: inherit;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+}
+.button--primary { color: #fff; background: var(--primary); border-color: var(--primary); }
+.button:disabled { opacity: 0.5; cursor: not-allowed; }
+.actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
+
+.card-preview {
+  display: grid;
+  gap: 1rem;
+  width: 100%;
+  max-width: 24rem;
+  min-height: 13rem;
+  justify-self: center;
+  align-content: space-between;
+  padding: 1.25rem;
+  color: #fff;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #2b2d42, #565a80);
+}
+.card-preview--visa { background: linear-gradient(135deg, #1a1f71, #3b5bdb); }
+.card-preview--mastercard { background: linear-gradient(135deg, #3a1c14, #b04a00); }
+.card-preview--amex { background: linear-gradient(135deg, #00437c, #0784d6); }
+.card-preview__top, .card-preview__bottom { display: flex; justify-content: space-between; gap: 1rem; }
+.card-preview__chip { width: 2.5rem; height: 1.8rem; border-radius: 6px; background: #e3c46b; }
+.card-preview__number {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: clamp(1rem, 5vw, 1.35rem);
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+.card-preview__bottom span { display: block; font-size: 0.65rem; text-transform: uppercase; opacity: 0.85; }
+.card-preview__bottom strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.card-preview__holder { min-width: 0; text-transform: uppercase; }
+
+.status-screen { justify-items: center; text-align: center; }
+.status-screen__icon {
+  display: grid;
+  place-items: center;
+  width: 4rem;
+  height: 4rem;
+  border-radius: 50%;
+  font-size: 2rem;
+  color: #fff;
+}
+.status-screen--success .status-screen__icon { background: var(--success); }
+.status-screen--failed .status-screen__icon { background: var(--danger); }
+.status-screen--timeout .status-screen__icon { background: var(--warning); }
+.status-screen__amount { font-size: 1.6rem; font-weight: 700; }
+.status-screen__attempts { font-weight: 600; }
+.status-screen__final { color: var(--danger); font-weight: 600; }
+.transaction-id { font-size: 0.8rem; color: var(--muted); overflow-wrap: anywhere; }
+
+.spinner {
+  width: 3.5rem;
+  height: 3.5rem;
+  border: 5px solid var(--border);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 3s; } }
+
+.history { align-content: start; }
+.history ul { list-style: none; margin: 0; padding: 4px; display: grid; gap: 0.5rem; max-height: 36rem; overflow-y: auto; }
+.history li button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.25rem 0.75rem;
+  width: 100%;
+  padding: 0.75rem;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  cursor: pointer;
+}
+.history__amount { font-weight: 700; }
+.history__id, .history__time { grid-column: 1 / -1; font-size: 0.75rem; color: var(--muted); overflow-wrap: anywhere; }
+
+.pill { justify-self: end; padding: 0.15rem 0.55rem; border-radius: 999px; font-size: 0.75rem; font-weight: 700; background: #e8e9f3; }
+.pill--success { color: var(--success); background: #e3f4ea; }
+.pill--failed { color: var(--danger); background: #fbe9e7; }
+.pill--timeout { color: var(--warning); background: #fdf0d9; }
+
+.dialog { width: min(28rem, calc(100vw - 2rem)); padding: 1.25rem; border: 0; border-radius: 14px; }
+.dialog::backdrop { background: rgb(10 12 30 / 0.55); }
+.dialog dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.5rem 1rem; }
+.dialog dt { color: var(--muted); }
+.dialog dd { margin: 0; overflow-wrap: anywhere; }
