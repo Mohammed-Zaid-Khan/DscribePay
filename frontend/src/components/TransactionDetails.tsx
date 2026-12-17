@@ -1,55 +1,70 @@
 import { useEffect, useRef } from 'react';
-import { MAX_ATTEMPTS } from '../config';
 import { usePaymentStore } from '../store/paymentStore';
 import type { Transaction } from '../types/payment';
-import { getCardLabel } from '../utils/cardType';
-import { formatDateTime, formatMoney } from '../utils/formatting';
+import { formatMoney } from '../utils/formatting';
+import { printElement } from '../utils/print';
+import { AttemptTimeline } from './AttemptTimeline';
+import { PrinterIcon, XIcon } from './icons';
+import { ReceiptDetails } from './ReceiptDetails';
 import { StatusPill } from './StatusPill';
 
 /** Native modal dialog: traps focus, closes on Escape and returns focus to the opener. */
 function DetailsDialog({ transaction, onClose }: { transaction: Transaction; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (ref.current && !ref.current.open) ref.current.showModal();
   }, []);
 
+  const log = transaction.attemptLog ?? [];
+
   return (
-    <dialog ref={ref} className="dialog" onClose={onClose} aria-labelledby="details-title">
-      <h2 id="details-title">Transaction details</h2>
-      <dl>
-        <dt>Transaction ID</dt>
-        <dd>{transaction.transactionId}</dd>
-        <dt>Status</dt>
-        <dd>
+    <dialog
+      ref={ref}
+      className="dialog"
+      onClose={onClose}
+      aria-labelledby="details-title"
+      // A click on the backdrop lands on the dialog itself.
+      onClick={(event) => event.target === ref.current && ref.current?.close()}
+    >
+      <div className="dialog__head">
+        <h2 id="details-title">Transaction details</h2>
+        <button
+          type="button"
+          className="icon-button"
+          aria-label="Close details"
+          onClick={() => ref.current?.close()}
+        >
+          <XIcon size={18} />
+        </button>
+      </div>
+
+      <div ref={bodyRef} className="dialog__body">
+        <div className="dialog__summary">
+          <p className="dialog__amount">{formatMoney(transaction.amountMinor, transaction.currency)}</p>
           <StatusPill status={transaction.status} />
-        </dd>
-        <dt>Amount</dt>
-        <dd>{formatMoney(transaction.amountMinor, transaction.currency)}</dd>
-        <dt>Cardholder</dt>
-        <dd>{transaction.cardholderName}</dd>
-        <dt>Card</dt>
-        <dd>
-          {getCardLabel(transaction.cardType)} ending {transaction.cardLast4}
-        </dd>
-        <dt>Attempts</dt>
-        <dd>
-          {transaction.attempts} of {MAX_ATTEMPTS}
-        </dd>
-        {transaction.failureReason && (
-          <>
-            <dt>Reason</dt>
-            <dd>{transaction.failureReason}</dd>
-          </>
+        </div>
+        <ReceiptDetails transaction={transaction} hideAmountAndStatus />
+
+        {log.length > 0 && (
+          <section aria-labelledby="timeline-title">
+            <h3 id="timeline-title" className="section-title">
+              Attempt timeline
+            </h3>
+            <AttemptTimeline log={log} />
+          </section>
         )}
-        <dt>Created</dt>
-        <dd>{formatDateTime(transaction.createdAt)}</dd>
-        <dt>Last updated</dt>
-        <dd>{formatDateTime(transaction.updatedAt)}</dd>
-      </dl>
-      <button type="button" className="button button--primary" onClick={() => ref.current?.close()}>
-        Close
-      </button>
+      </div>
+
+      <div className="dialog__actions">
+        <button type="button" className="button" onClick={() => printElement(bodyRef.current)}>
+          <PrinterIcon size={16} /> Print
+        </button>
+        <button type="button" className="button button--primary" onClick={() => ref.current?.close()}>
+          Done
+        </button>
+      </div>
     </dialog>
   );
 }
