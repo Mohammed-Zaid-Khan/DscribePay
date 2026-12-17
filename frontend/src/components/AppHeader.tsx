@@ -9,7 +9,6 @@ export function AppHeader() {
       <div className="app-header__inner">
         <a className="logo" href="/" aria-label="DScribePay home">
           <BrandLogo size={30} />
-          <span className="logo__tag">Sandbox</span>
         </a>
 
         <MainNav variant="top" />

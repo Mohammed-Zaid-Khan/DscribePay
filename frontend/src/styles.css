@@ -190,16 +190,6 @@ code { font-family: var(--mono); font-size: 0.85em; }
 @keyframes write-line { from { transform: scaleX(0); } }
 .logo:hover .brand-mark { animation: nudge 0.5s var(--ease); }
 @keyframes nudge { 50% { transform: translateX(3px); } }
-.logo__tag {
-  padding: 0.1rem 0.45rem;
-  border-radius: 999px;
-  font-size: 0.68rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--warning);
-  background: var(--warning-soft);
-}
 
 .tabs { display: flex; gap: 0.25rem; margin-left: auto; }
 .tabs__tab {
@@ -1010,7 +1000,7 @@ code { font-family: var(--mono); font-size: 0.85em; }
 /* ───────────────────────── Small screens ───────────────────────── */
 @media (max-width: 520px) {
   .app-header__inner { gap: 0.4rem; padding: 0.5rem 0.75rem; }
-  .logo__tag, .tabs__label { display: none; }
+  .tabs__label { display: none; }
   .tabs__tab { padding: 0.45rem 0.65rem; }
   .stepper__label { font-size: 0.75rem; }
   .amount__row { grid-template-columns: minmax(0, 1fr) 7.5rem; }
