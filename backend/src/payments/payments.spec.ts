@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { InMemoryPaymentsRepository } from './in-memory.repository';
-import { pickOutcome } from './outcome';
+import { isSimulatedOutcome, pickForcedOutcome, pickOutcome } from './outcome';
 import type { PaymentInput } from './payment.types';
 
 const input: PaymentInput = {
@@ -42,4 +42,13 @@ test('never re-runs a successful payment or accepts a changed amount', async () 
   await repository.claimAttempt(input);
   await repository.saveResult(input.transactionId, 2, 'success', null);
   assert.equal(await repository.claimAttempt(input), null);
+});
+
+test('a simulated outcome keeps the real timings, and unknown values are ignored', () => {
+  assert.deepEqual(pickForcedOutcome('success'), { response: { status: 'success' }, delayMs: 2000 });
+  assert.equal(pickForcedOutcome('failed').response.status, 'failed');
+  assert.equal(pickForcedOutcome('timeout').delayMs, 8000);
+  assert.equal(isSimulatedOutcome('timeout'), true);
+  assert.equal(isSimulatedOutcome('refund'), false);
+  assert.equal(isSimulatedOutcome(undefined), false);
 });

@@ -5,7 +5,7 @@ import {
 } from '@nestjs/common';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { isSamePayment } from './is-same-payment';
-import { pickOutcome } from './outcome';
+import { pickForcedOutcome, pickOutcome, type SimulatedOutcome } from './outcome';
 import { MAX_ATTEMPTS } from './payment.types';
 import type { GatewayResponse, PaymentInput } from './payment.types';
 import { PaymentsRepository } from './payments.repository';
@@ -14,11 +14,12 @@ import { PaymentsRepository } from './payments.repository';
 export class PaymentsService {
   constructor(private readonly repository: PaymentsRepository) {}
 
-  async pay(input: PaymentInput): Promise<GatewayResponse> {
+  /** `simulate` lets a demo choose the outcome; without it the outcome is random. */
+  async pay(input: PaymentInput, simulate?: SimulatedOutcome): Promise<GatewayResponse> {
     const claimed = await this.repository.claimAttempt(input);
     if (!claimed) return this.explainRefusal(input);
 
-    const { response, delayMs } = pickOutcome();
+    const { response, delayMs } = simulate ? pickForcedOutcome(simulate) : pickOutcome();
     const save = () =>
       this.repository.saveResult(
         input.transactionId,
