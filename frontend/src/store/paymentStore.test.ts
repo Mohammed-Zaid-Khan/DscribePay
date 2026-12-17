@@ -69,3 +69,56 @@ describe('payment lifecycle', () => {
     expect(store().history[0]).toMatchObject({ transactionId: id, attempts: 3, status: 'failed' });
   });
 });
+
+describe('attempt log and history', () => {
+  it('records every attempt with its outcome under one transaction', async () => {
+    roll.value = 0.7;
+    await finish(store().pay(details), 2000);
+    roll.value = 0.1;
+    await finish(store().retry(), 2000);
+
+    const [transaction] = store().history;
+    expect(transaction.attemptLog?.map((entry) => [entry.attempt, entry.status])).toEqual([
+      [1, 'failed'],
+      [2, 'success'],
+    ]);
+    expect(transaction.attemptLog?.[0].message).toBeTruthy();
+    expect(transaction.attemptLog?.every((entry) => entry.finishedAt)).toBe(true);
+  });
+
+  it('clears history but keeps the transaction on screen', async () => {
+    roll.value = 0.1;
+    await finish(store().pay(details), 2000);
+    const shown = store().activeId;
+    store().reset();
+    await finish(store().pay(details), 2000);
+    expect(store().history).toHaveLength(2);
+
+    store().clearHistory();
+    expect(store().history.map((item) => item.transactionId)).toEqual([store().activeId]);
+    expect(store().activeId).not.toBe(shown);
+  });
+});
+
+describe('history per user', () => {
+  it('tags payments with their owner and clears only that owner', async () => {
+    roll.value = 0.1;
+    await finish(store().pay(details, 'user:a'), 2000);
+    store().reset();
+    await finish(store().pay(details, 'user:b'), 2000);
+    store().reset();
+
+    store().clearHistory('user:a');
+    expect(store().history.map((item) => item.ownerId)).toEqual(['user:b']);
+  });
+
+  it('gives transactions without an owner to the user who signs in', () => {
+    usePaymentStore.setState({
+      history: [
+        { ...details, transactionId: 'x', status: 'success', attempts: 1, createdAt: '', updatedAt: '' },
+      ],
+    });
+    store().claimUnowned('user:a');
+    expect(store().history[0].ownerId).toBe('user:a');
+  });
+});
