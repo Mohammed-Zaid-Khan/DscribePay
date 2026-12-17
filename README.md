@@ -1,9 +1,41 @@
-# Payment Gateway
+# DScribePay: Payment Gateway
 
 A payment gateway UI in React with a small NestJS + Postgres mock gateway. No payment SDKs.
 
 - Live app: _to be added after deployment_
 - API: _to be added after deployment_
+
+## Features
+
+Everything the brief asks for, plus:
+
+- **Checkout:** a light/dark toggle (the first visit follows the OS); a card preview that flips to show the CVV
+  position (Amex keeps its 4-digit code on the front); per-field check marks and a completion
+  bar; one-tap test cards and quick amounts; a live order summary; a progress stepper.
+- **Processing:** staged progress and a countdown to the 6-second limit, a slow-network notice
+  after 3 seconds, and a warning if the user tries to leave the page.
+- **Results:** animated outcome icons, a receipt with copy-to-clipboard and print, attempt dots
+  (e.g. 2 of 3), and a next step based on the failure reason.
+- **Transactions:** a separate tab with totals and success rate, search, status filters, sorting,
+  CSV export, clearing with confirmation, and a timeline of every attempt in the details view.
+- **Resilience:** an offline banner that pauses payments, toasts when a payment finishes while
+  another tab is open, and history kept in step across browser tabs.
+- **Demo controls:** force the next outcome (success, failure or timeout) instead of paying until
+  one comes up. Works with the mock and with the API.
+- **Accounts:** sign in or create an account (tabs). Every field is required. New passwords
+  need 8+ characters with an uppercase letter, a lowercase letter, a number and a special
+  character, shown by a live strength meter and checklist. Wrong passwords, unknown emails and
+  duplicate sign-ups are refused. "Use demo account" signs in as `demo.user@dscribepay.dev` /
+  `Demo@2026`. Each user sees only their own history; the cardholder name is prefilled.
+- **Look:** DScribePay brand (logo mark, `#FF9F1C` primary, `#FFBF69` secondary, `#1F1F1F` ink)
+  in light and dark, and an
+  animated sign-in screen (drifting gradient, a tilting card, staggered form entrance, a shake
+  on a bad sign-in); every animation respects reduced motion.
+- **Font:** Amazon Ember (Regular, Medium, Bold, Heavy and their italics) with Amazon Ember Mono
+  for card numbers, served from `frontend/public/fonts/`. The font is Dalton Maag's and is
+  licensed separately: check the licence covers web use before deploying.
+- **Accessibility:** skip link, focus moved to each new screen's heading, labelled controls,
+  `aria-describedby` on errors and hints, reduced-motion support.
 
 ## Stack
 
@@ -43,8 +75,8 @@ idle → processing → success | failed | timeout
 | Folder (frontend/src) | Responsibility |
 | --- | --- |
 | `components/` | Rendering only |
-| `hooks/` | Form state, focus, caret position, unload warning |
-| `store/` | Lifecycle, retry rules, persisted history |
+| `hooks/` | Form state, focus, caret position, theme, online status, timers, toasts on finish |
+| `store/` | `paymentStore`: lifecycle, retry rules, persisted history. `uiStore`: theme, view, toasts, filters, demo outcome |
 | `services/` | API gateway, mock gateway, timeout handling |
 | `utils/` | Validation, formatting, card detection, messages |
 | `types/` | Shared TypeScript types |
@@ -64,6 +96,9 @@ enforced on the server too, and an ID cannot be reused for a different amount or
 - `200` `{ status: "success" }`, `{ status: "failed", reason }` or `{ status: "timeout" }`
 - 60% success and 25% failure after 2s; 15% timeout after 8s
 - `409` already processing, `422` ID reused for a different payment
+- Optional header `X-Simulate-Outcome: success | failed | timeout` forces the outcome (same
+  timings) for the demo controls. It is not part of the body, so idempotency ignores it; any
+  other value is ignored and the outcome stays random.
 
 `GET /api/health`
 
@@ -86,5 +121,11 @@ enforced on the server too, and an ID cannot be reused for a different amount or
 - A payment interrupted by a refresh is shown as timed out. It cannot be retried, because
   the details needed for it are deliberately not stored.
 - History is per browser (`localStorage`); the database is the API's idempotency record.
+- Accounts are a front-end demo, kept in this browser (`localStorage`). Passwords are stored
+  only as a salted PBKDF2-SHA-256 hash, never as text, and never sent. A real gateway checkout
+  is a guest page the merchant sends the customer to, so the brief has no login and the API does
+  not check users. Real auth belongs on a server (hashing, sessions or tokens, rate limits), and
+  the API would scope payments to the user.
+- Transactions saved before sign-in existed go to the first user who signs in.
 - A free Render instance sleeps when idle. The app pings it on load, but a payment made in
   the first few seconds after a long idle period may time out.
