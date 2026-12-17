@@ -1,6 +1,7 @@
 import { AppHeader } from './components/AppHeader';
 import { CheckoutView } from './components/CheckoutView';
 import { LoginScreen } from './components/LoginScreen';
+import { MainNav } from './components/MainNav';
 import { Toaster } from './components/Toaster';
 import { TransactionDetails } from './components/TransactionDetails';
 import { TransactionHistory } from './components/TransactionHistory';
@@ -43,6 +44,7 @@ function SignedInApp({ user }: { user: User }) {
         <span>DScribePay sandbox · built with React, TypeScript and Zustand</span>
         <span>No real payments are processed.</span>
       </footer>
+      <MainNav variant="bottom" />
       <TransactionDetails />
     </>
   );
