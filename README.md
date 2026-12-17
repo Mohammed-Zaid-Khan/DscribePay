@@ -18,6 +18,12 @@ Everything the brief asks for, plus:
   (e.g. 2 of 3), and a next step based on the failure reason.
 - **Transactions:** a separate tab with totals and success rate, search, status filters, sorting,
   CSV export, clearing with confirmation, and a timeline of every attempt in the details view.
+- **Insights:** above the list, an outcome bar (successful / timed out / failed with shares), a
+  chart of the last 7 days stacked by outcome (hover or focus a day for its numbers, or open it
+  as a table), the average gateway response time (timeouts left out) and how many retried
+  payments a retry rescued. No chart library: plain HTML and CSS, worked out in
+  `utils/insights.ts`. The chart colours are checked for colour-blind readers in both themes,
+  and timeout sits between success and failed so red and green never touch.
 - **Resilience:** an offline banner that pauses payments, toasts when a payment finishes while
   another tab is open, and history kept in step across browser tabs.
 - **Demo controls:** force the next outcome (success, failure or timeout) instead of paying until
@@ -34,6 +40,11 @@ Everything the brief asks for, plus:
 - **Font:** Amazon Ember (Regular, Medium, Bold, Heavy and their italics) with Amazon Ember Mono
   for card numbers, served from `frontend/public/fonts/`. The font is Dalton Maag's and is
   licensed separately: check the licence covers web use before deploying.
+- **Phones:** below 640px a bottom tab bar replaces the header tabs, details open as a bottom
+  sheet, test cards and quick amounts become grids, and status filters scroll sideways. Touch
+  screens get 44px tap targets, inputs stay at 16px so iPhones do not zoom, and the layout keeps
+  clear of notches. It can be installed to the home screen (`manifest.webmanifest` and icons in
+  `frontend/public/`); the status bar follows the light or dark theme.
 - **Accessibility:** skip link, focus moved to each new screen's heading, labelled controls,
   `aria-describedby` on errors and hints, reduced-motion support.
 
