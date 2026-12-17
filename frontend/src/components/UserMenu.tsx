@@ -3,6 +3,7 @@ import { useAuthActions } from '../hooks/useAuthActions';
 import { useAuthStore } from '../store/authStore';
 import { initials } from '../utils/authValidation';
 import { formatDateTime } from '../utils/formatting';
+import { ConfirmDialog } from './ConfirmDialog';
 import { LogOutIcon } from './icons';
 
 /** Avatar button that opens who is signed in, with sign out. */
@@ -10,6 +11,7 @@ export function UserMenu() {
   const user = useAuthStore((state) => state.user);
   const { signOut, canSignOut } = useAuthActions();
   const [open, setOpen] = useState(false);
+  const [confirming, setConfirming] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
 
@@ -34,6 +36,12 @@ export function UserMenu() {
   }, [open]);
 
   if (!user) return null;
+
+  const askToSignOut = () => {
+    setOpen(false);
+    buttonRef.current?.focus(); // the dialog returns focus here on cancel
+    setConfirming(true);
+  };
 
   return (
     <div className="user-menu" ref={rootRef}>
@@ -66,7 +74,7 @@ export function UserMenu() {
           <button
             type="button"
             className="button button--ghost-danger user-menu__signout"
-            onClick={signOut}
+            onClick={askToSignOut}
             disabled={!canSignOut}
           >
             <LogOutIcon size={16} /> Sign out
@@ -75,6 +83,16 @@ export function UserMenu() {
             <p className="user-menu__meta">You can sign out once the payment finishes.</p>
           )}
         </div>
+      )}
+
+      {confirming && (
+        <ConfirmDialog
+          title="Sign out?"
+          message="Your transaction history stays saved in this browser."
+          confirmLabel="Sign out"
+          onConfirm={signOut}
+          onClose={() => setConfirming(false)}
+        />
       )}
     </div>
   );
