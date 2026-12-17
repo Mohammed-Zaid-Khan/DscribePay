@@ -104,15 +104,16 @@
 
 /* ───────────────────────── Base ───────────────────────── */
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; touch-action: manipulation; }
 body {
   margin: 0;
   min-height: 100vh;
+  min-height: 100dvh;
   background: var(--bg-glow), var(--bg);
   background-attachment: fixed;
   transition: background-color 0.3s;
 }
-#root { display: flex; flex-direction: column; min-height: 100vh; }
+#root { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
 h1, h2, h3, p { margin: 0; }
 h1 { font-size: clamp(1.35rem, 3vw, 1.75rem); letter-spacing: -0.02em; }
 h2 { font-size: 1.1rem; letter-spacing: -0.01em; }
@@ -120,6 +121,7 @@ h3 { font-size: 0.95rem; }
 button, input, select { font: inherit; color: inherit; }
 code { font-family: var(--mono); font-size: 0.85em; }
 [tabindex='-1']:focus { outline: none; }
+[tabindex='-1'], input, select { scroll-margin-top: 5.5rem; }
 :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 4px; }
 .muted { color: var(--muted); }
 .hint, .field-hint { color: var(--muted); font-size: 0.8rem; }
@@ -472,6 +474,7 @@ code { font-family: var(--mono); font-size: 0.85em; }
 .field .input-with-badge input { padding-right: 4.75rem; font-family: var(--mono); letter-spacing: 0.04em; }
 .input-badge { position: absolute; right: 0.6rem; top: 50%; transform: translateY(-50%); pointer-events: none; }
 .field--valid .input-badge { right: 2.5rem; }
+.field--valid .input-with-badge input { padding-right: 6.4rem; }
 
 .field-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
 
@@ -1461,4 +1464,315 @@ code { font-family: var(--mono); font-size: 0.85em; }
   .particles, .bubble__icon--pulse::after { display: none; }
   .rotator__words { animation: none; }
   .auth-tabs__pill { transition: none; }
+}
+
+/* ───────────────────────── Phone app ───────────────────────── */
+/* Notches and home indicators: keep content clear of them (needs viewport-fit=cover). */
+button, a, [role='tab'] { -webkit-tap-highlight-color: transparent; }
+.app-header { padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); }
+.login { padding-top: env(safe-area-inset-top); }
+.tabs__icon { display: inline-grid; place-items: center; }
+.bottom-nav { display: none; }
+
+@media (max-width: 639px) {
+  .app-header .tabs { display: none; }
+  .app-header__end { margin-left: auto; }
+
+  .bottom-nav {
+    position: fixed;
+    z-index: 30;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0.4rem calc(0.75rem + env(safe-area-inset-right)) calc(0.4rem + env(safe-area-inset-bottom)) calc(0.75rem + env(safe-area-inset-left));
+    border-top: 1px solid var(--border);
+    background: color-mix(in srgb, var(--surface) 86%, transparent);
+    backdrop-filter: saturate(1.6) blur(14px);
+    box-shadow: 0 -8px 24px -18px rgb(0 0 0 / 0.35);
+    animation: slide-up-nav 0.45s var(--ease) both;
+  }
+  @keyframes slide-up-nav { from { transform: translateY(100%); } }
+  .bottom-nav .tabs__tab {
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.15rem;
+    min-height: 3.4rem;
+    padding: 0.3rem;
+    border-radius: 14px;
+    font-size: 0.72rem;
+  }
+  .bottom-nav .tabs__label { display: inline; }
+  .bottom-nav .tabs__tab:hover { background: transparent; }
+  .bottom-nav .tabs__tab[aria-current='page'] { background: transparent; }
+  /* The active tab's icon sits in a soft pill that grows in, like native tab bars. */
+  .bottom-nav .tabs__icon { width: 3.5rem; height: 1.9rem; border-radius: 999px; transition: background 0.25s var(--ease); }
+  .bottom-nav .tabs__tab[aria-current='page'] .tabs__icon { background: var(--primary-soft); animation: tab-pop 0.35s var(--ease); }
+  @keyframes tab-pop { from { transform: scaleX(0.6); } }
+  .bottom-nav .tabs__count { position: absolute; top: 0.2rem; left: calc(50% + 0.6rem); min-width: 1.2rem; font-size: 0.65rem; line-height: 1.2rem; }
+  .bottom-nav .tabs__dot { position: absolute; top: 0.45rem; left: calc(50% + 0.9rem); }
+
+  /* Test cards: three across, badge above the last four digits, like a card picker. */
+  .test-cards__list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; }
+  .test-cards .chip { flex-direction: column; justify-content: center; gap: 0.3rem; padding: 0.55rem 0.3rem; border-radius: var(--radius-sm); }
+
+  /* Card number: drop the leading icon and spacing so all 16 digits stay clear of the badge. */
+  .input-with-badge .input-icon { display: none; }
+  .field .input-with-badge input.has-icon { padding-left: 0.85rem; letter-spacing: 0; }
+
+  /* Status filters: one row you can swipe sideways, instead of wrapping. */
+  .filters { flex-wrap: nowrap; overflow-x: auto; margin-inline: -1.1rem; padding: 0.1rem 1.1rem; scroll-snap-type: x proximity; scrollbar-width: none; }
+  .filters::-webkit-scrollbar { display: none; }
+  .filters .chip { flex: none; scroll-snap-align: start; }
+  /* 16px text in search and sort, so iPhones do not zoom in when they are tapped. */
+  .toolbar .field input, .toolbar .field select { font-size: 1rem; }
+
+  /* Quick amounts share one row instead of wrapping. */
+  .quick-amounts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .quick-amounts .chip { justify-content: center; padding-inline: 0.2rem; }
+
+  /* Room for the tab bar, so it never covers the footer or the last button. */
+  body:has(.bottom-nav) { padding-bottom: calc(4.3rem + env(safe-area-inset-bottom)); }
+  body:has(.bottom-nav) .toaster { bottom: calc(4.9rem + env(safe-area-inset-bottom)); }
+  .toaster { justify-items: stretch; }
+  .toast { width: 100%; }
+
+  /* Popups become bottom sheets that slide up from the edge of the screen. */
+  .dialog:not(.dialog--small) {
+    width: 100%;
+    max-width: 100%;
+    max-height: 92dvh;
+    margin: auto 0 0;
+    border-width: 1px 0 0;
+    border-radius: 22px 22px 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .dialog:not(.dialog--small)[open] { animation: sheet-up 0.4s var(--ease); }
+  @keyframes sheet-up { from { transform: translateY(100%); } }
+  .dialog__head { padding-top: 1.5rem; background: linear-gradient(var(--border), var(--border)) center 0.55rem / 2.5rem 4px no-repeat; }
+  .dialog__actions { flex-wrap: wrap; }
+  .dialog__actions .button { flex: 1 1 8rem; }
+  .dialog--small { margin: auto 0.75rem calc(0.75rem + env(safe-area-inset-bottom)); width: calc(100% - 1.5rem); max-width: none; }
+  .dialog--small .dialog__actions .button { flex: 1; }
+}
+
+/* Fingers need bigger targets than a mouse: at least 44px tall on touch screens. */
+@media (pointer: coarse) {
+  .chip, .button--small, .segmented__option, .icon-button, .link-button { min-height: 2.75rem; }
+  .icon-button { min-width: 2.75rem; }
+  .theme-toggle { width: 2.75rem; height: 2.75rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bottom-nav, .bottom-nav .tabs__icon, .dialog:not(.dialog--small)[open] { animation: none; }
+}
+
+/* ───────────────────────── Insights ───────────────────────── */
+/* Chart colours, checked for colour-blind readers in each theme. Timeout sits between
+   success and failed in every chart, so the red and the green never touch. */
+:root, [data-theme='light'] {
+  --chart-success: #12814a;
+  --chart-timeout: #d9a400;
+  --chart-failed: #c4302b;
+  --chart-success-ink: #ffffff;
+  --chart-timeout-ink: #1f1f1f;
+  --chart-failed-ink: #ffffff;
+}
+[data-theme='dark'] {
+  --chart-success: #2fb673;
+  --chart-timeout: #bc9712;
+  --chart-failed: #f05a78;
+  --chart-success-ink: #1f1f1f;
+  --chart-timeout-ink: #1f1f1f;
+  --chart-failed-ink: #1f1f1f;
+}
+
+.insights { display: grid; gap: 0.85rem; }
+.insights__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.75rem; }
+.insights__head p { font-size: 0.85rem; }
+.insights__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
+@media (min-width: 760px) {
+  .insights__grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    grid-template-areas: 'mix days' 'tiles days';
+  }
+  .insight--mix { grid-area: mix; }
+  .insight--days { grid-area: days; }
+  .insights__tiles { grid-area: tiles; }
+  /* The chart grows to the height of the two cards beside it. */
+  .insight--days { grid-template-rows: auto auto minmax(0, 1fr) auto; }
+  .insight--days .columns { height: 100%; }
+  .insight--days .columns__day { height: 100%; grid-template-rows: minmax(0, 1fr) auto; }
+  .insight--days .columns__plot { height: 100%; min-height: 9.5rem; }
+}
+
+.insight {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 0.85rem;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  animation: rise 0.45s var(--ease) backwards;
+}
+.insight--days { animation-delay: 0.06s; }
+.insights__tiles .insight:nth-child(1) { animation-delay: 0.12s; }
+.insights__tiles .insight:nth-child(2) { animation-delay: 0.18s; }
+.insight__head { display: flex; align-items: baseline; justify-content: space-between; gap: 0.5rem; }
+.insight__head h3 { font-size: 0.95rem; }
+.insight__sub { font-size: 0.8rem; color: var(--muted); }
+.insight__empty { padding: 2rem 0; text-align: center; font-size: 0.9rem; }
+
+/* Legend: a coloured swatch beside text in the normal text colours. */
+.legend { display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; margin: 0; padding: 0; list-style: none; font-size: 0.8rem; color: var(--muted); }
+.legend__item { display: flex; align-items: center; gap: 0.4rem; }
+.legend__swatch { flex: none; width: 0.65rem; height: 0.65rem; border-radius: 3px; }
+.legend__swatch--success { background: var(--chart-success); }
+.legend__swatch--timeout { background: var(--chart-timeout); }
+.legend__swatch--failed { background: var(--chart-failed); }
+.legend--rows { display: grid; gap: 0.45rem; font-size: 0.88rem; color: var(--text); }
+.legend--rows .legend__value { margin-left: auto; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* Outcome bar: one whole split into parts, 28px tall, 2px surface gaps between parts. */
+.mix { display: flex; gap: 2px; height: 28px; }
+.mix__part {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-basis: 0;
+  min-width: 6px;
+  padding-left: 0.5rem;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  transform-origin: left center;
+  animation: grow-x 0.7s var(--ease) backwards;
+}
+.mix__part--success { background: var(--chart-success); color: var(--chart-success-ink); }
+.mix__part--timeout { background: var(--chart-timeout); color: var(--chart-timeout-ink); animation-delay: 0.08s; }
+.mix__part--failed { background: var(--chart-failed); color: var(--chart-failed-ink); animation-delay: 0.16s; }
+.mix__share { white-space: nowrap; }
+@keyframes grow-x { from { transform: scaleX(0); } }
+
+/* 7-day columns: at most 24px wide, rounded on top, square on the baseline. */
+.columns {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  align-items: end;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.columns__day { position: relative; display: grid; justify-items: center; gap: 0.35rem; border-radius: var(--radius-sm); outline-offset: 2px; }
+.columns__plot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+  height: 9.5rem;
+  padding-top: 1.3rem; /* room for the total above the tallest column */
+  border-bottom: 1px solid var(--border-strong);
+}
+.columns__stack {
+  position: relative;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 2px;
+  width: min(24px, 70%);
+  min-height: 6px;
+  transform-origin: bottom;
+  animation: grow-y 0.6s var(--ease) backwards;
+}
+.columns__day:nth-child(2) .columns__stack { animation-delay: 0.04s; }
+.columns__day:nth-child(3) .columns__stack { animation-delay: 0.08s; }
+.columns__day:nth-child(4) .columns__stack { animation-delay: 0.12s; }
+.columns__day:nth-child(5) .columns__stack { animation-delay: 0.16s; }
+.columns__day:nth-child(6) .columns__stack { animation-delay: 0.2s; }
+.columns__day:nth-child(7) .columns__stack { animation-delay: 0.24s; }
+@keyframes grow-y { from { transform: scaleY(0); } }
+.columns__part { flex-basis: 0; min-height: 3px; }
+.columns__part:last-child { border-radius: 4px 4px 0 0; }
+.columns__part--success { background: var(--chart-success); }
+.columns__part--timeout { background: var(--chart-timeout); }
+.columns__part--failed { background: var(--chart-failed); }
+.columns__total { position: absolute; bottom: calc(100% + 0.3rem); left: 50%; transform: translateX(-50%); font-size: 0.75rem; font-weight: 700; color: var(--text); }
+.columns__label { font-size: 0.75rem; color: var(--muted); }
+.columns__day--today .columns__label { font-weight: 800; color: var(--text); }
+.columns__day[tabindex]:hover .columns__stack,
+.columns__day:focus-visible .columns__stack { filter: brightness(1.08); }
+.columns__day[tabindex]:hover .columns__plot,
+.columns__day:focus-visible .columns__plot { background: linear-gradient(transparent, var(--surface-3)); }
+
+/* Hover and focus tooltips, shared by both charts. */
+.chart-tip {
+  position: absolute;
+  z-index: 5;
+  bottom: calc(100% + 0.5rem);
+  left: 50%;
+  display: grid;
+  gap: 0.2rem;
+  min-width: 9.5rem;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+  color: var(--text);
+  font-size: 0.78rem;
+  font-weight: 500;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 4px);
+  transition: opacity 0.15s, transform 0.15s var(--ease);
+}
+.chart-tip strong { font-size: 0.8rem; }
+.chart-tip__row { display: flex; align-items: center; gap: 0.4rem; color: var(--muted); }
+.chart-tip__row b { margin-left: auto; padding-left: 0.75rem; color: var(--text); }
+.mix__part:hover .chart-tip,
+.columns__day:hover .chart-tip,
+.columns__day:focus-visible .chart-tip { opacity: 1; transform: translate(-50%, 0); }
+/* Day tooltips sit beside the column, never over it: to the right, or to the left near the end. */
+.columns__day .chart-tip { top: 0.5rem; bottom: auto; left: calc(50% + 1rem); transform: translate(0, 4px); }
+.columns__day:nth-child(n + 5) .chart-tip { left: auto; right: calc(50% + 1rem); }
+.columns__day:hover .chart-tip,
+.columns__day:focus-visible .chart-tip { transform: translate(0, 0); }
+/* Keep the outcome bar tooltips inside the card. */
+.mix__part:first-child .chart-tip { left: 0; transform: translate(0, 4px); }
+.mix__part:first-child:hover .chart-tip { transform: translate(0, 0); }
+.mix__part:last-child:not(:first-child) .chart-tip { left: auto; right: 0; transform: translate(0, 4px); }
+.mix__part:last-child:not(:first-child):hover .chart-tip { transform: translate(0, 0); }
+
+/* Table view of the 7-day chart. */
+.chart-table summary { width: fit-content; font-size: 0.82rem; font-weight: 600; color: var(--primary-ink); cursor: pointer; }
+.chart-table__scroll { margin-top: 0.6rem; overflow-x: auto; }
+.chart-table table { width: 100%; border-collapse: collapse; font-size: 0.82rem; font-variant-numeric: tabular-nums; }
+.chart-table th, .chart-table td { padding: 0.4rem 0.5rem; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
+.chart-table th:first-child { text-align: left; }
+.chart-table thead th { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); }
+
+/* Figure tiles. */
+.insights__tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+.insight--tile { gap: 0.35rem; }
+.insight__icon { display: grid; place-items: center; width: 2rem; height: 2rem; margin-bottom: 0.2rem; border-radius: 10px; color: var(--primary-ink); background: var(--primary-soft); }
+.insight__label { font-size: 0.78rem; font-weight: 600; color: var(--muted); }
+.insight__value { font-size: clamp(1.25rem, 4vw, 1.6rem); font-weight: 800; letter-spacing: -0.02em; }
+.insight__note { font-size: 0.76rem; color: var(--muted); }
+.insight__meter { display: block; height: 6px; overflow: hidden; border-radius: 999px; background: var(--success-soft); }
+.insight__meter span { display: block; height: 100%; border-radius: inherit; background: var(--chart-success); transition: width 0.6s var(--ease); }
+
+@media (prefers-reduced-motion: reduce) {
+  .insight, .mix__part, .columns__stack { animation: none; }
+  .chart-tip { transition: none; }
+}
+@media (forced-colors: active) {
+  .mix__part, .columns__part, .legend__swatch { forced-color-adjust: none; }
 }
