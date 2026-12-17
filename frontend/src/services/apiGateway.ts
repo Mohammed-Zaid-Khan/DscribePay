@@ -1,5 +1,6 @@
 import { API_URL } from '../config';
 import type { Gateway, GatewayResponse } from '../types/payment';
+import { getForcedOutcome } from './demoMode';
 import { NetworkError, ServerError } from './errors';
 
 const isGatewayResponse = (body: unknown): body is GatewayResponse => {
@@ -9,11 +10,16 @@ const isGatewayResponse = (body: unknown): body is GatewayResponse => {
 };
 
 export const apiGateway: Gateway = async (payload, signal) => {
+  const forced = getForcedOutcome();
   let response: Response;
   try {
     response = await fetch(`${API_URL}/api/pay`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        // Lets the demo controls choose the outcome; the API rolls for it otherwise.
+        ...(forced ? { 'X-Simulate-Outcome': forced } : {}),
+      },
       body: JSON.stringify(payload),
       signal,
     });
