@@ -1,4 +1,4 @@
-import type { Currency } from '../types/payment';
+import type { CardType, Currency } from '../types/payment';
 import { detectCardType, getCardLength } from './cardType';
 
 export const onlyDigits = (value: string): string => value.replace(/\D/g, '');
@@ -42,6 +42,35 @@ export const formatDateTime = (iso: string): string =>
   new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium', timeStyle: 'medium' }).format(
     new Date(iso),
   );
+
+const RELATIVE = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
+const UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
+  ['day', 86_400_000],
+  ['hour', 3_600_000],
+  ['minute', 60_000],
+];
+
+/** "just now", "5 minutes ago", "yesterday"; older than a week falls back to the date. */
+export const formatRelativeTime = (iso: string, now = Date.now()): string => {
+  const diff = new Date(iso).getTime() - now;
+  if (Math.abs(diff) < 45_000) return 'just now';
+  if (Math.abs(diff) > 7 * 86_400_000) {
+    return new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium' }).format(new Date(iso));
+  }
+  const [unit, ms] = UNITS.find(([, size]) => Math.abs(diff) >= size) ?? UNITS[2];
+  return RELATIVE.format(Math.round(diff / ms), unit);
+};
+
+/** "a1b2c3d4…e5f6" for places too narrow for a full UUID. */
+export const shortId = (id: string): string => `${id.slice(0, 8)}…${id.slice(-4)}`;
+
+/** Duration between two ISO timestamps as "2.0 s". */
+export const formatDuration = (fromIso: string, toIso: string): string =>
+  `${((new Date(toIso).getTime() - new Date(fromIso).getTime()) / 1000).toFixed(1)} s`;
+
+/** A full-length card number with only the last 4 digits shown, e.g. "•••• •••• •••• 4242". */
+export const maskFromLast4 = (last4: string, type: CardType): string =>
+  last4.padStart(getCardLength(type), '•').replace(/(.{4})(?=.)/g, '$1 ');
 
 /** Typed digits followed by dots for the ones still missing, for the card preview. */
 export const maskCardNumber = (cardNumber: string): string => {
