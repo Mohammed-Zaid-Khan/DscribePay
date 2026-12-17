@@ -5,13 +5,29 @@ import { normaliseEmail, tidyName, validateSignIn, validateSignUp } from '../uti
 const AUTH_DELAY_MS = 800;
 const HASH_ITERATIONS = 100_000;
 
-/** Filled in by the "Use demo account" button; the account is created on first use. */
-export const DEMO_ACCOUNT = {
-  name: 'Demo User',
-  email: 'demo.user@dscribepay.dev',
-  password: 'Demo@2026',
+/** Dummy people for the "Use demo account" button; an account is created on first use. */
+export const DEMO_ACCOUNTS = ['Aarav Sharma', 'Priya Nair', 'Rohan Mehta', 'Ananya Iyer', 'Kabir Khan'].map(
+  (name) => ({
+    name,
+    email: `${name.toLowerCase().replace(' ', '.')}@dscribepay.dev`,
+    password: 'Demo@2026',
+  }),
+);
+
+/**
+ * Picks a dummy person at random the first time, then keeps returning the same one on this
+ * device, so their transaction history is still there at the next sign-in.
+ */
+export const pickDemoCredentials = (
+  storage: Pick<Storage, 'getItem'> = localStorage,
+  random: () => number = Math.random,
+): Credentials => {
+  const saved = storage.getItem(ACCOUNTS_STORAGE_KEY) ?? '';
+  const { email, password } =
+    DEMO_ACCOUNTS.find((account) => saved.includes(`"${account.email}"`)) ??
+    DEMO_ACCOUNTS[Math.floor(random() * DEMO_ACCOUNTS.length)];
+  return { email, password };
 };
-export const DEMO_CREDENTIALS: Credentials = { email: DEMO_ACCOUNT.email, password: DEMO_ACCOUNT.password };
 
 export class AuthError extends Error {
   override name = 'AuthError';
@@ -107,8 +123,9 @@ export const createAuthService = (storage: KeyValueStorage, delayMs = AUTH_DELAY
       }
       const email = normaliseEmail(credentials.email);
       let account = findAccount(email);
-      if (!account && email === DEMO_ACCOUNT.email && credentials.password === DEMO_ACCOUNT.password) {
-        account = await createAccount(DEMO_ACCOUNT.name, email, DEMO_ACCOUNT.password);
+      const demo = DEMO_ACCOUNTS.find((item) => item.email === email);
+      if (!account && demo && credentials.password === demo.password) {
+        account = await createAccount(demo.name, email, demo.password);
       }
       // One message for both cases, so the form does not reveal which emails have accounts.
       const failed = new AuthError('Email or password is incorrect.');

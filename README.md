@@ -31,8 +31,8 @@ Everything the brief asks for, plus:
 - **Accounts:** sign in or create an account (tabs). Every field is required. New passwords
   need 8+ characters with an uppercase letter, a lowercase letter, a number and a special
   character, shown by a live strength meter and checklist. Wrong passwords, unknown emails and
-  duplicate sign-ups are refused. "Use demo account" signs in as `demo.user@dscribepay.dev` /
-  `Demo@2026`. Each user sees only their own history; the cardholder name is prefilled.
+  duplicate sign-ups are refused. "Use demo account" signs in as a dummy person, for example
+  `priya.nair@dscribepay.dev` / `Demo@2026`. Each user sees only their own history; the cardholder name is prefilled.
 - **Look:** DScribePay brand (logo mark, `#FF9F1C` primary, `#FFBF69` secondary, `#1F1F1F` ink)
   in light and dark, and an
   animated sign-in screen (drifting gradient, a tilting card, staggered form entrance, a shake

@@ -2,7 +2,7 @@ import type { CSSProperties, FormEvent } from 'react';
 import { useAuthActions } from '../hooks/useAuthActions';
 import { useAuthForm } from '../hooks/useAuthForm';
 import { useAutoFocus } from '../hooks/useAutoFocus';
-import { DEMO_CREDENTIALS } from '../services/mockAuth';
+import { pickDemoCredentials } from '../services/mockAuth';
 import { useAuthStore } from '../store/authStore';
 import type { Credentials } from '../types/auth';
 import { validateSignIn } from '../utils/authValidation';
@@ -34,9 +34,10 @@ export function SignInForm({ onInvalid, onSwitch }: SignInFormProps) {
   };
 
   const signInAsDemo = () => {
-    form.setValues(DEMO_CREDENTIALS);
+    const credentials = pickDemoCredentials();
+    form.setValues(credentials);
     form.setTouched({});
-    void signIn(DEMO_CREDENTIALS);
+    void signIn(credentials);
   };
 
   return (

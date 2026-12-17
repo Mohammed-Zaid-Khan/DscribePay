@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ACCOUNTS_STORAGE_KEY } from '../config';
-import { createAuthService, DEMO_CREDENTIALS } from './mockAuth';
+import { createAuthService, DEMO_ACCOUNTS, pickDemoCredentials } from './mockAuth';
 
 const memory = () => {
   const map = new Map<string, string>();
@@ -58,9 +58,11 @@ describe('demo accounts', () => {
     ).rejects.toThrow('Check the highlighted fields');
   });
 
-  it('creates the demo account on its first sign-in', async () => {
-    const auth = createAuthService(memory(), 0);
-    await expect(auth.signIn(DEMO_CREDENTIALS)).resolves.toMatchObject({ name: 'Demo User' });
-    await expect(auth.signIn(DEMO_CREDENTIALS)).resolves.toMatchObject({ name: 'Demo User' });
+  it('creates a dummy account on first sign-in and keeps using the same one', async () => {
+    const storage = memory();
+    const auth = createAuthService(storage, 0);
+    const first = pickDemoCredentials(storage, () => 0.5);
+    await expect(auth.signIn(first)).resolves.toMatchObject({ name: DEMO_ACCOUNTS[2].name });
+    expect(pickDemoCredentials(storage, () => 0)).toEqual(first);
   });
 });
