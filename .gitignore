@@ -6,5 +6,4 @@ dist/
 *.log
 .vercel/
 *.tsbuildinfo
-.claude/
 frontend/public/fonts/
