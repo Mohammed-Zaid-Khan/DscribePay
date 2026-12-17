@@ -50,6 +50,11 @@ export const useAuthStore = create<AuthState>()(
       version: 1,
       // Only who is signed in is kept: never a password.
       partialize: (state) => ({ user: state.user }),
+      // Ends sessions of the old "Demo User" account, which has been replaced by named ones.
+      merge: (persisted, current) => {
+        const user = (persisted as { user?: User | null } | undefined)?.user ?? null;
+        return { ...current, user: user?.email === 'demo.user@dscribepay.dev' ? null : user };
+      },
     },
   ),
 );
