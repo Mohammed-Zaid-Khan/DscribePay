@@ -2,8 +2,8 @@
 
 A payment gateway UI in React with a small NestJS + Postgres mock gateway. No payment SDKs.
 
-- Live app: _to be added after deployment_
-- API: _to be added after deployment_
+- Live app: https://dscribepay.vercel.app
+- API: https://dscribepay-api.vercel.app (health check: `/api/health`)
 
 ## Features
 
@@ -114,10 +114,14 @@ enforced on the server too, and an ID cannot be reused for a different amount or
 
 ## Deployment
 
-1. **API on Render:** New → Blueprint → this repository (`render.yaml`). Set `DATABASE_URL`
-   and `FRONTEND_ORIGIN` (the web app's URL).
-2. **Web app on Vercel:** import the repository, set the root directory to `frontend`, and add
-   `VITE_API_URL` with the Render URL.
+Both apps run on Vercel as two projects from this repository.
+
+1. **API:** root directory `backend` (NestJS preset, region set in `vercel.json`). Set
+   `DATABASE_URL` and `FRONTEND_ORIGIN` (the web app's URL).
+2. **Web app:** root directory `frontend` (Vite preset). Set `VITE_API_URL` to the API's URL
+   before building.
+
+`render.yaml` is an alternative way to host the API.
 
 ## Assumptions
 
@@ -137,5 +141,5 @@ enforced on the server too, and an ID cannot be reused for a different amount or
   not check users. Real auth belongs on a server (hashing, sessions or tokens, rate limits), and
   the API would scope payments to the user.
 - Transactions saved before sign-in existed go to the first user who signs in.
-- A free Render instance sleeps when idle. The app pings it on load, but a payment made in
-  the first few seconds after a long idle period may time out.
+- The first request after an idle period can be slower while the API starts, so the app
+  pings it on load.
