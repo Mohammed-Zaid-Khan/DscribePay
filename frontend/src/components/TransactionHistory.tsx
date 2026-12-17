@@ -7,7 +7,9 @@ import { usePaymentStore } from '../store/paymentStore';
 import { useUiStore } from '../store/uiStore';
 import { downloadFile, toCsv } from '../utils/exportCsv';
 import { countByStatus, getHistoryStats, queryHistory } from '../utils/historyQuery';
+import { getInsights } from '../utils/insights';
 import { ConfirmDialog } from './ConfirmDialog';
+import { HistoryInsights } from './HistoryInsights';
 import { HistoryStats } from './HistoryStats';
 import { HistoryToolbar } from './HistoryToolbar';
 import { DownloadIcon, ListIcon, PlusIcon, TrashIcon } from './icons';
@@ -33,6 +35,8 @@ export function TransactionHistory() {
   );
   const stats = useMemo(() => getHistoryStats(history), [history]);
   const counts = useMemo(() => countByStatus(history), [history]);
+  // `now` moves every 30 s, so the 7-day window rolls over at midnight without a reload.
+  const insights = useMemo(() => getInsights(history, new Date(now)), [history, now]);
 
   const exportCsv = () => {
     downloadFile(`transactions-${new Date().toISOString().slice(0, 10)}.csv`, toCsv(visible));
@@ -74,6 +78,8 @@ export function TransactionHistory() {
       </div>
 
       <HistoryStats stats={stats} />
+
+      {history.length > 0 && <HistoryInsights insights={insights} />}
 
       <div className="panel history__panel">
         {history.length === 0 ? (

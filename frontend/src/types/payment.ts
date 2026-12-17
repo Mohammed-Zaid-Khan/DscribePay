@@ -78,6 +78,38 @@ export interface HistoryStats {
   volume: Record<Currency, number>;
 }
 
+/** A finished payment's outcome: everything except one still processing. */
+export type Outcome = Exclude<TransactionStatus, 'processing'>;
+
+export type OutcomeCounts = Record<Outcome, number>;
+
+/** One day of the activity chart: finished payments by their outcome. */
+export interface DayActivity extends OutcomeCounts {
+  /** Local calendar date, YYYY-MM-DD. */
+  date: string;
+  /** Short weekday, e.g. "Mon". */
+  label: string;
+  /** Full date for tooltips and the table view, e.g. "Mon, 14 Dec". */
+  longLabel: string;
+  total: number;
+}
+
+export interface HistoryInsights {
+  outcomes: OutcomeCounts;
+  /** Finished payments, the sum of `outcomes`. */
+  finished: number;
+  /** Oldest first, ending today. */
+  days: DayActivity[];
+  /** Mean time for the gateway to answer (success or failure), or null with none timed. */
+  averageResponseMs: number | null;
+  /** How many attempts went into that average. Timeouts are left out. */
+  timedAttempts: number;
+  /** Payments that needed more than one attempt. */
+  retried: number;
+  /** Of those, the ones that succeeded in the end. */
+  rescued: number;
+}
+
 export interface TestCard {
   label: string;
   type: Exclude<CardType, 'unknown'>;
