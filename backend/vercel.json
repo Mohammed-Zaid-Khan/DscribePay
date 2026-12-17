@@ -1,0 +1,4 @@
+{
+  "framework": "nestjs",
+  "regions": ["cle1"]
+}
