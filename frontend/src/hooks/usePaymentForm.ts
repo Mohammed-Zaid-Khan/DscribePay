@@ -1,5 +1,11 @@
 import { useMemo, useState } from 'react';
-import type { Currency, FormErrors, PaymentFieldName, PaymentFormValues } from '../types/payment';
+import type {
+  Currency,
+  FormErrors,
+  PaymentFieldName,
+  PaymentFormValues,
+  TestCard,
+} from '../types/payment';
 import { detectCardType, getCardLength, getCvvLength } from '../utils/cardType';
 import {
   formatAmountInput,
@@ -27,9 +33,21 @@ const FORMATTERS: Record<PaymentFieldName, (value: string) => string> = {
   amount: formatAmountInput,
 };
 
-export const usePaymentForm = () => {
-  const [values, setValues] = useState<PaymentFormValues>(EMPTY_VALUES);
+/** An expiry a few years ahead, so a filled-in test card is always valid. */
+const futureExpiry = (): string => {
+  const now = new Date();
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  return `${month}/${String((now.getFullYear() + 3) % 100).padStart(2, '0')}`;
+};
+
+/** `defaultName` (the signed-in user's name) prefills the cardholder name. */
+export const usePaymentForm = (defaultName = '') => {
+  const [values, setValues] = useState<PaymentFormValues>({
+    ...EMPTY_VALUES,
+    cardholderName: defaultName,
+  });
   const [touched, setTouched] = useState<Partial<Record<PaymentFieldName, boolean>>>({});
+  const [focused, setFocused] = useState<PaymentFieldName | null>(null);
 
   const errors = useMemo(() => validateForm(values), [values]);
   const cardType = detectCardType(onlyDigits(values.cardNumber));
@@ -47,19 +65,43 @@ export const usePaymentForm = () => {
     if (touched[name] || isComplete[name]) visibleErrors[name] = errors[name];
   }
 
+  const fieldNames = Object.keys(FORMATTERS) as PaymentFieldName[];
+  const validCount = fieldNames.filter((name) => !errors[name]).length;
+
   return {
     values,
     errors: visibleErrors,
     cardType,
     cvvLength,
+    focused,
     isValid: Object.keys(errors).length === 0,
+    /** Share of fields that are valid, from 0 to 1, for the progress bar. */
+    progress: validCount / fieldNames.length,
+    isFieldValid: (name: PaymentFieldName) => Boolean(values[name]) && !errors[name],
     setField: (name: PaymentFieldName, raw: string) =>
       setValues((current) => ({ ...current, [name]: FORMATTERS[name](raw) })),
     setCurrency: (currency: Currency) => setValues((current) => ({ ...current, currency })),
-    touch: (name: PaymentFieldName) => setTouched((current) => ({ ...current, [name]: true })),
+    setAmount: (major: number) => {
+      setValues((current) => ({ ...current, amount: String(major) }));
+      setTouched((current) => ({ ...current, amount: true }));
+    },
+    fillTestCard: (card: TestCard) =>
+      setValues((current) => ({
+        ...current,
+        cardholderName: current.cardholderName || defaultName || 'Asha Rao',
+        cardNumber: formatCardNumber(card.number),
+        expiry: futureExpiry(),
+        cvv: card.cvv,
+      })),
+    focus: (name: PaymentFieldName) => setFocused(name),
+    touch: (name: PaymentFieldName) => {
+      setFocused((current) => (current === name ? null : current));
+      setTouched((current) => ({ ...current, [name]: true }));
+    },
     reset: () => {
-      setValues((current) => ({ ...EMPTY_VALUES, currency: current.currency }));
+      setValues((current) => ({ ...EMPTY_VALUES, cardholderName: defaultName, currency: current.currency }));
       setTouched({});
+      setFocused(null);
     },
   };
 };
