@@ -1,5 +1,4 @@
 import type { Transaction } from '../types/payment';
-import { getCardLabel } from '../utils/cardType';
 import { formatDateTime, formatMoney, formatRelativeTime, shortId } from '../utils/formatting';
 import { CardTypeBadge } from './CardTypeBadge';
 import { StatusPill } from './StatusPill';
@@ -17,7 +16,6 @@ export function TransactionRow({ transaction: item, now, onSelect }: Transaction
         type="button"
         className={`row row--${item.status}`}
         onClick={() => onSelect(item.transactionId)}
-        aria-label={`${formatMoney(item.amountMinor, item.currency)}, ${item.status}, ${getCardLabel(item.cardType)} ending ${item.cardLast4}, ${formatDateTime(item.createdAt)}. View details`}
       >
         <span className="row__brand" aria-hidden="true">
           <CardTypeBadge type={item.cardType} />
@@ -39,6 +37,7 @@ export function TransactionRow({ transaction: item, now, onSelect }: Transaction
         <span className="row__status">
           <StatusPill status={item.status} />
         </span>
+        <span className="sr-only">View details</span>
       </button>
     </li>
   );

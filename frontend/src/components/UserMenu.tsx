@@ -51,7 +51,7 @@ export function UserMenu() {
         className="user-menu__button"
         aria-expanded={open}
         aria-controls="user-menu-panel"
-        aria-label={`Account: ${user.name}`}
+        aria-label={`${initials(user.name)}, account: ${user.name}`}
         onClick={() => setOpen((current) => !current)}
       >
         <span className="avatar" aria-hidden="true">

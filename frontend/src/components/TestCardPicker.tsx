@@ -16,7 +16,7 @@ export function TestCardPicker({ onPick }: { onPick: (card: TestCard) => void })
             type="button"
             className="chip"
             onClick={() => onPick(card)}
-            aria-label={`Fill test ${card.label} card`}
+            aria-label={`${card.label} •••• ${card.number.slice(-4)}, fill test card`}
           >
             <CardTypeBadge type={card.type} />
             <span aria-hidden="true">•••• {card.number.slice(-4)}</span>
